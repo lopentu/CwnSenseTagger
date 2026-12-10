@@ -1,4 +1,3 @@
-import re
 from typing import Any
 
 import pytest
@@ -91,24 +90,51 @@ def _tiny_image() -> Any:
     return CwnImage(nodes, edges, {})
 
 
+# The lemmas of _tiny_image() are 打, 打\n, 打開, C++, 1.5 and 打, with senses s0 to s5. A word
+# finds the lemmas spelled ``word`` or ``word + "\\n"``, as CwnGraph 0.4 did with ``^word$``,
+# whatever the installed CwnGraph version.
 @pytest.mark.parametrize(
-    "word", ["打", "打開", "C++", "1.5", "1x5", "不在", "打\n", "(", "*", "a|b"]
+    ("word", "expected"),
+    [
+        ("打", ["s0", "s1", "s5"]),
+        ("打開", ["s2"]),
+        ("C++", ["s3"]),
+        ("1.5", ["s4"]),
+        ("1x5", []),
+        ("不在", []),
+        ("打\n", ["s1"]),
+        ("(", []),
+        ("*", []),
+        ("a|b", []),
+    ],
 )
-def test_indexed_lookup_matches_words_literally(word: str) -> None:
+def test_indexed_lookup_matches_words_literally(word: str, expected: list[str]) -> None:
     from CwnSenseTagger.preprocessing import _all_senses  # noqa: PLC0415
 
-    cwn = _tiny_image()
-    # CwnGraph's own lookup, with the word escaped so that it is matched literally.
-    expected = [s.id for s in cwn.find_all_senses(re.escape(word))]
-    assert [s.id for s in _all_senses(cwn, word)] == expected
+    assert [s.id for s in _all_senses(_tiny_image(), word)] == expected
+
+
+class _NoWeakReferences:
+    """Stands in for the WeakKeyDictionary when a graph cannot be weakly referenced."""
+
+    def get(self, key: object) -> None:  # noqa: ARG002
+        raise TypeError("cannot create weak reference")
+
+
+@pytest.mark.parametrize(("word", "expected"), [("打", ["s0", "s1", "s5"]), ("C++", ["s3"])])
+def test_lookup_without_weak_references(
+    word: str, expected: list[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from CwnSenseTagger import preprocessing  # noqa: PLC0415
+
+    monkeypatch.setattr(preprocessing, "_LEMMA_INDEX", _NoWeakReferences())
+    assert [s.id for s in preprocessing._all_senses(_tiny_image(), word)] == expected
 
 
 def test_words_with_regex_characters_do_not_raise() -> None:
     from CwnSenseTagger.preprocessing import _all_senses  # noqa: PLC0415
 
     cwn = _tiny_image()
-    with pytest.raises(re.error):
-        cwn.find_all_senses("(")  # what the package used to call
     assert _all_senses(cwn, "(") == []
     assert [s.id for s in _all_senses(cwn, "C++")] == ["s3"]
     assert [s.id for s in _all_senses(cwn, "1.5")] == ["s4"]
