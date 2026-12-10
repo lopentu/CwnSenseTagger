@@ -101,6 +101,8 @@ filterwarnings = [
     "ignore::DeprecationWarning:torch.*",
     "ignore::DeprecationWarning:transformers.*",
     "ignore::FutureWarning:transformers.*",
+    # GitHub's macOS runners are virtual machines without a Metal GPU; torch warns at import.
+    "ignore:Skipping device Apple Paravirtual device:UserWarning",
 ]
 
 [tool.coverage.run]

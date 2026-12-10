@@ -91,20 +91,28 @@ def _tiny_image() -> Any:
     return CwnImage(nodes, edges, {})
 
 
-@pytest.mark.parametrize("word", ["打", "打開", "C++", "1.5", "1x5", "不在", "打\n"])
-def test_indexed_lookup_matches_cwngraph(word: str) -> None:
+@pytest.mark.parametrize(
+    "word", ["打", "打開", "C++", "1.5", "1x5", "不在", "打\n", "(", "*", "a|b"]
+)
+def test_indexed_lookup_matches_words_literally(word: str) -> None:
     from CwnSenseTagger.preprocessing import _all_senses  # noqa: PLC0415
 
     cwn = _tiny_image()
-    try:
-        expected: Any = [s.id for s in cwn.find_all_senses(word)]
-    except re.error:
-        expected = re.error
-    if expected is re.error:
-        with pytest.raises(re.error):
-            _all_senses(cwn, word)
-    else:
-        assert [s.id for s in _all_senses(cwn, word)] == expected
+    # CwnGraph's own lookup, with the word escaped so that it is matched literally.
+    expected = [s.id for s in cwn.find_all_senses(re.escape(word))]
+    assert [s.id for s in _all_senses(cwn, word)] == expected
+
+
+def test_words_with_regex_characters_do_not_raise() -> None:
+    from CwnSenseTagger.preprocessing import _all_senses  # noqa: PLC0415
+
+    cwn = _tiny_image()
+    with pytest.raises(re.error):
+        cwn.find_all_senses("(")  # what the package used to call
+    assert _all_senses(cwn, "(") == []
+    assert [s.id for s in _all_senses(cwn, "C++")] == ["s3"]
+    assert [s.id for s in _all_senses(cwn, "1.5")] == ["s4"]
+    assert _all_senses(cwn, "1x5") == []
 
 
 def test_indexed_lookup_sees_changes_after_clearing_the_cache() -> None:

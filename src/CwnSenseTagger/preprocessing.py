@@ -77,8 +77,6 @@ def _has_example(sense: Any) -> bool:
     return any(x.strip() for x in sense.all_examples())
 
 
-# Characters with a special meaning in a regular expression.
-_REGEX_SPECIAL = re.compile(r"[.^$*+?{}\[\]\\|()]")
 # graph -> (number of nodes when built, lemma string -> lemma node IDs)
 _LEMMA_INDEX: weakref.WeakKeyDictionary[Any, tuple[int, dict[str, list[str]]]] = (
     weakref.WeakKeyDictionary()
@@ -120,19 +118,22 @@ def _uses_cwngraph_lookup(cwn: Any) -> bool:
 
 
 def _all_senses(cwn: Any, word: str) -> list[Any]:
-    """The senses ``cwn.find_all_senses(word)`` returns, without scanning every lemma.
+    """The CWN senses of the lemmas spelled exactly ``word``, in the graph's node order.
 
-    ``find_all_senses`` runs a regular expression over all lemma nodes (about 15 ms per
-    call). Words with regular-expression characters or a newline, and graphs that do not
-    use CwnGraph's own lookup (such as subclasses that override it), still go through it so
-    that results stay identical.
+    ``CwnImage.find_all_senses(w)`` matches lemmas with the regular expression ``^w$``, which
+    scans every lemma node (about 15 ms per call) and raises an error for words such as
+    ``(`` or ``*``. Graphs that use CwnGraph's own lookup are served from a lemma index
+    instead; for them, a word with regular-expression characters is matched literally.
+    Other graph objects (such as subclasses that override the lookup) are asked directly.
     """
-    if _REGEX_SPECIAL.search(word) or "\n" in word or not _uses_cwngraph_lookup(cwn):
+    if not _uses_cwngraph_lookup(cwn):
         return list(cwn.find_all_senses(word))
+    if "\n" in word:  # the index strips one trailing newline from lemmas; keep exact semantics
+        return list(cwn.find_all_senses(re.escape(word)))
     try:
         index = _lemma_index(cwn)
     except TypeError:  # the graph object cannot be weakly referenced
-        return list(cwn.find_all_senses(word))
+        return list(cwn.find_all_senses(re.escape(word)))
     from CwnGraph.cwn_types import CwnLemma  # noqa: PLC0415 - CwnGraph is imported lazily
 
     return list(chain.from_iterable(CwnLemma(v, cwn).senses for v in index.get(word, ())))

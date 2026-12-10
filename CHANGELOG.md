@@ -47,6 +47,9 @@ This release replaces the original tagger with the dotted WSD models of Chen, Li
 
 - Sentences containing 「數目」 and similar words no longer cause an error
   ([#1](https://github.com/lopentu/CwnSenseTagger/issues/1)).
+- Words containing regular-expression characters, such as `(`, `*` or `+`, no longer raise
+  `re.error`; their senses are looked up by exact spelling (before, CwnGraph treated the word
+  as a pattern, so that `1.5` also matched `1x5`).
 - The following issues in `dwsd-beta` and the paper code are fixed:
   - The softmax over candidates is numerically stable.
   - Classifier heads with a single output are supported.
