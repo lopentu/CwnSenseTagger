@@ -4,16 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
-
-### Added
-
-- `SenseLookup`, the protocol that the `cwn` argument of `DottedWsdTagger` accepts: a
-  `CwnImage` or any hashable object with `find_all_senses(word)`. Before, the argument was
-  annotated as `CwnImage` only, although other objects were already supported; with
-  CwnGraph 0.6, which is typed, type checkers rejected them.
+## [1.0.1] - 2026-12-10
 
 ### Fixed
+
+- The `cwn` argument of `DottedWsdTagger` was annotated as `CwnImage` only, although any
+  object with `find_all_senses(word)` is supported; with CwnGraph 0.6, which is typed, type
+  checkers rejected such objects. It is now annotated with `SenseLookup`, a protocol exported
+  for this purpose.
 
 - Candidate senses are the same with CwnGraph 0.5 and later, whose `find_all_senses()`
   matches words literally. Words containing a newline, and graph objects that cannot be
@@ -88,6 +86,6 @@ This release replaces the original tagger with the dotted WSD models of Chen, Li
 This is the last release of the original BERT tagger. To install it, run
 `pip install "CwnSenseTagger<1"`.
 
-[Unreleased]: https://github.com/lopentu/CwnSenseTagger/compare/v1.0.0...HEAD
+[1.0.1]: https://github.com/lopentu/CwnSenseTagger/releases/tag/v1.0.1
 [1.0.0]: https://github.com/lopentu/CwnSenseTagger/releases/tag/v1.0.0
 [0.1.6]: https://pypi.org/project/CwnSenseTagger/0.1.6/
