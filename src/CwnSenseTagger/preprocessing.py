@@ -7,12 +7,10 @@ from itertools import chain
 from typing import TYPE_CHECKING, Any
 
 from .cwn_pos_map import cwn_pos_map
-from .types import Pos, Token, Word
+from .types import Pos, SenseLookup, Token, Word
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
-
-    from CwnGraph import CwnImage
 
 __all__ = [
     "Pos",
@@ -166,7 +164,7 @@ def clear_candidate_cache() -> None:
 
 
 @lru_cache(maxsize=1 << 18)
-def find_candidate_senses(cwn: CwnImage, target_word: str, target_pos: Pos | None) -> list[Any]:
+def find_candidate_senses(cwn: SenseLookup, target_word: str, target_pos: Pos | None) -> list[Any]:
     """Find candidate CWN senses for ``target_word``.
 
     Only senses that have at least one example sentence are returned. When

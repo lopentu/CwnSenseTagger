@@ -160,7 +160,7 @@ def test_subclass_lookup_override_is_respected() -> None:
 
     from CwnSenseTagger.preprocessing import _all_senses  # noqa: PLC0415
 
-    class NoSenses(CwnImage):  # type: ignore[misc]  # CwnGraph is untyped
+    class NoSenses(CwnImage):
         def find_all_senses(self, lemma: str) -> list[Any]:  # noqa: ARG002
             return []
 

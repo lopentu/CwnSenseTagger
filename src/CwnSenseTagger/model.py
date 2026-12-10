@@ -42,6 +42,7 @@ from .types import (
     ExampleId,
     InstanceForInference,
     RpInstanceForInference,
+    SenseLookup,
     TaggedToken,
     Token,
     WsdInstanceForInference,
@@ -281,7 +282,8 @@ class DottedWsdTagger:
         remove_token_type_ids: Drop ``token_type_ids`` from model inputs.
         use_gpu: Use CUDA when available. Ignored if ``device`` is given.
         cwn_image_ver: CwnGraph image to load (downloaded on first use).
-        cwn: An already-loaded ``CwnImage``; skips loading ``cwn_image_ver``.
+        cwn: An already-loaded ``CwnImage``, or another object with ``find_all_senses``
+            (:class:`SenseLookup`); skips loading ``cwn_image_ver``.
         device: Explicit device, e.g. ``"cpu"``, ``"cuda:1"`` or ``"mps"``.
         revision: Model repository revision (branch, tag or commit) to pin.
         batch_size: Candidate pairs scored per forward pass.
@@ -303,7 +305,7 @@ class DottedWsdTagger:
         use_gpu: bool = True,
         cwn_image_ver: str = DEFAULT_CWN_IMAGE,
         *,
-        cwn: CwnImage | None = None,
+        cwn: SenseLookup | None = None,
         device: DeviceLike | None = None,
         revision: str | None = None,
         batch_size: int = 16,
