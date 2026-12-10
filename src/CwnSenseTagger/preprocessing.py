@@ -10,6 +10,8 @@ from .cwn_pos_map import cwn_pos_map
 from .types import Pos, Token, Word
 
 if TYPE_CHECKING:
+    from collections.abc import Iterable
+
     from CwnGraph import CwnImage
 
 __all__ = [
@@ -91,14 +93,22 @@ def _lemma_index(cwn: Any) -> dict[str, list[str]]:
     with the regular expression ``^w$``, which for a ``w`` without special characters or
     newlines matches exactly ``w`` and ``w`` followed by one newline; the index reproduces both.
     """
-    cached = _LEMMA_INDEX.get(cwn)
+    try:
+        cached = _LEMMA_INDEX.get(cwn)
+    except TypeError:  # the graph object cannot be weakly referenced: build without caching
+        return _build_lemma_index(cwn)
     if cached is not None and cached[0] == len(cwn.V):
         return cached[1]
+    index = _build_lemma_index(cwn)
+    _LEMMA_INDEX[cwn] = (len(cwn.V), index)
+    return index
+
+
+def _build_lemma_index(cwn: Any) -> dict[str, list[str]]:
     index: dict[str, list[str]] = {}
     for node_id, data in cwn.V.items():
         if data.get("node_type") == "lemma":
             index.setdefault(data["lemma"].removesuffix("\n"), []).append(node_id)
-    _LEMMA_INDEX[cwn] = (len(cwn.V), index)
     return index
 
 
@@ -118,25 +128,31 @@ def _uses_cwngraph_lookup(cwn: Any) -> bool:
 
 
 def _all_senses(cwn: Any, word: str) -> list[Any]:
-    """The CWN senses of the lemmas spelled exactly ``word``, in the graph's node order.
+    """The CWN senses of the lemmas ``word`` and ``word + "\\n"``, in the graph's node order.
 
-    ``CwnImage.find_all_senses(w)`` matches lemmas with the regular expression ``^w$``, which
-    scans every lemma node (about 15 ms per call) and raises an error for words such as
-    ``(`` or ``*``. Graphs that use CwnGraph's own lookup are served from a lemma index
-    instead; for them, a word with regular-expression characters is matched literally.
-    Other graph objects (such as subclasses that override the lookup) are asked directly.
+    These are the lemmas that CwnGraph 0.4's ``find_all_senses(w)`` matched with the regular
+    expression ``^w$`` for a word without special characters, and the lookup the paper's
+    results were produced with. That lookup scanned every lemma node (about 15 ms per call)
+    and raised an error for words such as ``(`` or ``*``; CwnGraph 0.5 and later match the
+    word exactly instead, without the ``word + "\\n"`` lemmas. To give the same candidates
+    with every CwnGraph version, graphs that use CwnGraph's own lookup are served from a
+    lemma index here, and every word is matched literally. Other graph objects (such as
+    subclasses that override the lookup) are asked directly.
     """
     if not _uses_cwngraph_lookup(cwn):
         return list(cwn.find_all_senses(word))
-    if "\n" in word:  # the index strips one trailing newline from lemmas; keep exact semantics
-        return list(cwn.find_all_senses(re.escape(word)))
-    try:
-        index = _lemma_index(cwn)
-    except TypeError:  # the graph object cannot be weakly referenced
-        return list(cwn.find_all_senses(re.escape(word)))
     from CwnGraph.cwn_types import CwnLemma  # noqa: PLC0415 - CwnGraph is imported lazily
 
-    return list(chain.from_iterable(CwnLemma(v, cwn).senses for v in index.get(word, ())))
+    if "\n" in word:  # rare; the index cannot hold these keys, so scan the lemmas
+        wanted = (word, word + "\n")
+        ids: Iterable[str] = (
+            node_id
+            for node_id, data in cwn.V.items()
+            if data.get("node_type") == "lemma" and data["lemma"] in wanted
+        )
+    else:
+        ids = _lemma_index(cwn).get(word, ())
+    return list(chain.from_iterable(CwnLemma(v, cwn).senses for v in ids))
 
 
 def clear_candidate_cache() -> None:

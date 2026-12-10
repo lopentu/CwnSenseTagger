@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- Candidate senses are the same with CwnGraph 0.5 and later, whose `find_all_senses()`
+  matches words literally. Words containing a newline, and graph objects that cannot be
+  weakly referenced, were looked up through `find_all_senses()` with a regular-expression
+  escaped word, which these versions do not match; both are now looked up in the lemma index
+  or the lemma nodes directly. The tests no longer depend on the installed CwnGraph version.
+
 ## [1.0.0] - 2026-12-10
 
 This release replaces the original tagger with the dotted WSD models of Chen, Lian & Hsieh
@@ -71,5 +81,6 @@ This release replaces the original tagger with the dotted WSD models of Chen, Li
 This is the last release of the original BERT tagger. To install it, run
 `pip install "CwnSenseTagger<1"`.
 
+[Unreleased]: https://github.com/lopentu/CwnSenseTagger/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/lopentu/CwnSenseTagger/releases/tag/v1.0.0
 [0.1.6]: https://pypi.org/project/CwnSenseTagger/0.1.6/
