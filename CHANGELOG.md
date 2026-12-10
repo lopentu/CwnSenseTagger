@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [1.0.0] - Unreleased
+## [1.0.0] - 2026-12-10
 
 This release replaces the original tagger with the dotted WSD models of Chen, Lian & Hsieh
 (2026), *Natural Language Processing* 32(4), <https://doi.org/10.1017/nlp.2026.10033>.
@@ -71,5 +71,5 @@ This release replaces the original tagger with the dotted WSD models of Chen, Li
 This is the last release of the original BERT tagger. To install it, run
 `pip install "CwnSenseTagger<1"`.
 
-[1.0.0]: https://github.com/lopentu/CwnSenseTagger/compare/master...v1.0.0
+[1.0.0]: https://github.com/lopentu/CwnSenseTagger/releases/tag/v1.0.0
 [0.1.6]: https://pypi.org/project/CwnSenseTagger/0.1.6/
