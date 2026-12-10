@@ -543,16 +543,16 @@ nvtx = [
 
 [[package]]
 name = "cwngraph"
-version = "0.4.0"
+version = "0.6.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "gdown" },
     { name = "nltk" },
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c3/f1/f4fa54a1a13942ccf07d9fcb85125d157a5e6973f6f96d45e7e5263091f6/CwnGraph-0.4.0.tar.gz", hash = "sha256:bb88150cfa088db51b19094794de156d1214539cb67928f35c424e81ab39c392", size = 30180, upload-time = "2022-06-24T12:24:36.821Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/63/e0/6ffb0922277cd9849ae4d3943c30c9982749c65f4a171bc44308861a557b/cwngraph-0.6.0.tar.gz", hash = "sha256:afca48008a1d10361c9c099f925da4eb0f87fb55e156a89046389c77087ae07f", size = 45020, upload-time = "2026-12-10T11:48:17.344Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5d/a7/d5984e587d2fdcfbc019bf59cbc90830ddc3ef5fc4e878bd3d1e3aff1828/CwnGraph-0.4.0-py3-none-any.whl", hash = "sha256:20acb3e9b6ac86e724537718d729c0fc81c7634932213bef42d8c03c94ae9236", size = 32241, upload-time = "2022-06-24T12:24:34.456Z" },
+    { url = "https://files.pythonhosted.org/packages/74/00/3628847f407e0f5eaf54fcb97f8cf390ea1e4d64469939a1d918f2885e85/cwngraph-0.6.0-py3-none-any.whl", hash = "sha256:379b57042f449075f3e1044f573d918fcb4f05b1af5d964b4a4f461ff445ec71", size = 39355, upload-time = "2026-12-10T11:48:15.953Z" },
 ]
 
 [[package]]
