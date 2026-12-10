@@ -1,0 +1,13 @@
+{
+  "title": "CwnSenseTagger",
+  "description": "Chinese Wordnet word sense disambiguation with regular polysemy detection for Taiwan Mandarin.",
+  "upload_type": "software",
+  "license": "GPL-3.0-only",
+  "keywords": ["word sense disambiguation", "regular polysemy", "Chinese Wordnet", "Taiwan Mandarin"],
+  "creators": [
+    {"name": "LOPE Lab, Graduate Institute of Linguistics, National Taiwan University"}
+  ],
+  "related_identifiers": [
+    {"identifier": "10.1017/nlp.2026.10033", "relation": "isSupplementTo", "scheme": "doi"}
+  ]
+}

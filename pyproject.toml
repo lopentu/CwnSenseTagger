@@ -1,6 +1,167 @@
 [build-system]
-requires = [
-    "setuptools>=42",
-    "wheel"
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "CwnSenseTagger"
+version = "1.0.0"
+description = "Chinese Wordnet word sense disambiguation with regular-polysemy (dot type) detection"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "GPL-3.0-only"
+license-files = ["LICENSE"]
+authors = [{ name = "LOPE Lab, Graduate Institute of Linguistics, National Taiwan University" }]
+keywords = [
+    "chinese",
+    "chinese-wordnet",
+    "cwn",
+    "nlp",
+    "regular-polysemy",
+    "word-sense-disambiguation",
+    "wsd",
 ]
-build-backend = "setuptools.build_meta"
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Science/Research",
+    "Natural Language :: Chinese (Traditional)",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Text Processing :: Linguistic",
+    "Typing :: Typed",
+]
+dependencies = [
+    "CwnGraph>=0.4.0",
+    "numpy>=1.26",
+    # >=2.6: torch.load(weights_only=True) is unsafe before 2.6 (GHSA-53q9-r3pm-6pq6).
+    "torch>=2.6",
+    "tqdm>=4.66",
+    "transformers>=4.48",
+]
+
+[project.optional-dependencies]
+# Raw-text input: CKIP word segmentation and POS tagging (GPL-3.0).
+ckip = ["ckip-transformers>=0.3.4"]
+
+[project.scripts]
+cwn-sense-tagger = "CwnSenseTagger.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/lopentu/CwnSenseTagger"
+Source = "https://github.com/lopentu/CwnSenseTagger"
+Issues = "https://github.com/lopentu/CwnSenseTagger/issues"
+Changelog = "https://github.com/lopentu/CwnSenseTagger/blob/master/CHANGELOG.md"
+Paper = "https://doi.org/10.1017/nlp.2026.10033"
+Models = "https://huggingface.co/lopentu"
+
+[dependency-groups]
+test = ["pytest>=8.3", "pytest-cov>=6.0"]
+lint = ["ruff>=0.15", "mypy>=1.15", "types-tqdm"]
+docs = ["mkdocs-material>=9.8", "mkdocstrings-python>=2.0"]
+dev = [{ include-group = "test" }, { include-group = "lint" }]
+
+[tool.uv]
+default-groups = ["dev"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/CwnSenseTagger"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/docs",
+    "/examples",
+    "/scripts",
+    "/src",
+    "/tests",
+    "/RELEASING.md",
+    "/CHANGELOG.md",
+    "/CITATION.cff",
+    "/README.md",
+    "/mkdocs.yml",
+]
+
+# ------------------------------------------------------------------- pytest
+
+[tool.pytest.ini_options]
+minversion = "8.3"
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config", "-m", "not network"]
+markers = [
+    "network: downloads the default model and the CWN image (deselected by default; run with -m network)",
+]
+filterwarnings = [
+    "error",
+    # Third-party deprecations outside our control.
+    "ignore::DeprecationWarning:CwnGraph.*",
+    "ignore::DeprecationWarning:torch.*",
+    "ignore::DeprecationWarning:transformers.*",
+    "ignore::FutureWarning:transformers.*",
+    # GitHub's macOS runners are virtual machines without a Metal GPU; torch warns at import.
+    "ignore:Skipping device Apple Paravirtual device:UserWarning",
+]
+
+[tool.coverage.run]
+source = ["CwnSenseTagger"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError"]
+
+# --------------------------------------------------------------------- mypy
+
+[tool.mypy]
+python_version = "3.11"
+files = ["src", "tests"]
+strict = true
+warn_unreachable = true
+enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
+
+[[tool.mypy.overrides]]
+module = ["CwnGraph", "CwnGraph.*", "ckip_transformers", "ckip_transformers.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# transformers' stubs type config kwargs and nn.Module helpers loosely.
+module = ["tests.*"]
+disallow_untyped_calls = false
+warn_return_any = false
+disable_error_code = ["call-arg"]
+
+# --------------------------------------------------------------------- ruff
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "COM812",  # conflicts with the formatter
+    "D",       # docstrings are written where they help, not enforced everywhere
+    "EM101",
+    "EM102",
+    "TRY003",  # exception messages inline are fine
+    "FBT001",
+    "FBT002",  # boolean positional args are part of the 0.1.x/paper API
+    "PLR0913", # DottedWsdTagger mirrors the published constructor
+    "RUF001",  # Chinese punctuation in strings is intentional
+    "N999",    # the import name CwnSenseTagger predates 1.0
+    "CPY",     # no per-file copyright headers; see LICENSE
+    "ANN401",  # **kwargs forwarded to transformers models are genuinely Any
+    "PLR0917", # positional parameters kept for 0.x / paper API compatibility
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S603", "PLR2004", "ANN", "INP001", "SLF001"]
+"examples/**" = ["T201", "INP001"]
+"scripts/**" = ["T201", "INP001"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"

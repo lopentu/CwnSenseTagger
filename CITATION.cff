@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: "If you use CwnSenseTagger, please cite the article below."
+type: software
+title: "CwnSenseTagger"
+version: "1.0.0"
+license: GPL-3.0-only
+repository-code: "https://github.com/lopentu/CwnSenseTagger"
+url: "https://pypi.org/project/CwnSenseTagger/"
+keywords:
+  - word sense disambiguation
+  - regular polysemy
+  - Chinese Wordnet
+authors:
+  - name: "LOPE Lab, Graduate Institute of Linguistics, National Taiwan University"
+preferred-citation:
+  type: article
+  title: "Balancing accuracy and efficiency: Evaluating encoder- and decoder-based models for word sense disambiguation and regular polysemy detection"
+  authors:
+    - family-names: "Chen"
+      given-names: "Pin-Er"
+      affiliation: "Graduate Institute of Linguistics, National Taiwan University"
+    - family-names: "Lian"
+      given-names: "Da-Chen"
+      affiliation: "Graduate Institute of Linguistics, National Taiwan University"
+    - family-names: "Hsieh"
+      given-names: "Shu-Kai"
+      affiliation: "Graduate Institute of Linguistics, National Taiwan University"
+  journal: "Natural Language Processing"
+  year: 2026
+  volume: 32
+  issue: 4
+  start: 451
+  end: 469
+  doi: "10.1017/nlp.2026.10033"
