@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `SenseLookup`, the protocol that the `cwn` argument of `DottedWsdTagger` accepts: a
+  `CwnImage` or any hashable object with `find_all_senses(word)`. Before, the argument was
+  annotated as `CwnImage` only, although other objects were already supported; with
+  CwnGraph 0.6, which is typed, type checkers rejected them.
+
 ### Fixed
 
 - Candidate senses are the same with CwnGraph 0.5 and later, whose `find_all_senses()`

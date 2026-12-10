@@ -20,7 +20,7 @@ from typing import TYPE_CHECKING, Any
 
 from .constants import DEFAULT_CWN_IMAGE, DEFAULT_MODEL_ID
 from .errors import NoCandidatesError
-from .types import TaggedToken, Token
+from .types import SenseLookup, TaggedToken, Token
 
 if TYPE_CHECKING:
     from .compat import senseTag, senseTag_batched
@@ -43,6 +43,7 @@ __all__ = [
     "ExamplePrediction",
     "InstancePredictions",
     "NoCandidatesError",
+    "SenseLookup",
     "TaggedToken",
     "TaggedWord",
     "Token",

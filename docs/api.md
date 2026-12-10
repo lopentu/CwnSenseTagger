@@ -12,6 +12,8 @@
 
 ::: CwnSenseTagger.text.split_sentences
 
+::: CwnSenseTagger.types.SenseLookup
+
 ::: CwnSenseTagger.errors.NoCandidatesError
 
 ::: CwnSenseTagger.constants
