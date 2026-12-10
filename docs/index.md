@@ -5,6 +5,8 @@ words in Taiwan Mandarin text (word sense disambiguation, WSD). For proper nouns
 performs regular polysemy detection (RPD), which determines whether a name refers to a
 location, an organization, its members, or another type.
 
+Install it from [PyPI](https://pypi.org/project/CwnSenseTagger/):
+
 ```bash
 pip install "CwnSenseTagger[ckip]"
 ```

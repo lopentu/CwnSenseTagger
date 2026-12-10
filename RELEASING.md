@@ -34,7 +34,7 @@ be stored.
 4. The release workflow checks that the tag matches the project version, builds the sdist
    and wheel, and tests the wheel on Python 3.11 and 3.14. If the `pypi` environment requires
    approval, it waits for a reviewer. It then publishes to PyPI and creates a GitHub release
-   with the built files attached.
+   with the built files attached, a link to the PyPI release and generated notes.
 5. Optionally, run the *Network tests* workflow manually to test the default model and CWN data
    end to end.
 

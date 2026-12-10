@@ -17,6 +17,9 @@ tagger. See [Upgrading from 0.1.x](#upgrading-from-01x).
 
 ## Installation
 
+CwnSenseTagger is published on [PyPI](https://pypi.org/project/CwnSenseTagger/)
+([release history](https://pypi.org/project/CwnSenseTagger/#history)).
+
 ```bash
 pip install "CwnSenseTagger[ckip]"   # with CKIP segmentation, to tag raw text
 pip install CwnSenseTagger           # if your text is already segmented and POS-tagged
