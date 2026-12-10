@@ -29,7 +29,7 @@ jobs:
         env:
           TAG: ${{ github.ref_name }}
         run: |
-          version="$(uv version --short)"
+          version="$(uv version --short --color never)"
           if [ "${TAG#v}" != "$version" ]; then
             echo "::error::tag $TAG does not match project version $version"
             exit 1
